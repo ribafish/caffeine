@@ -1,5 +1,7 @@
 @file:Suppress("PackageDirectoryMismatch", "UnstableApiUsage")
+import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.PathSensitivity.RELATIVE
+import org.gradle.external.javadoc.StandardJavadocDocletOptions
 
 plugins {
   `java-library`
@@ -112,7 +114,6 @@ tasks.withType<Javadoc>().configureEach {
     use()
     noTimestamp()
     addStringOption("-link-modularity-mismatch", "info")
-    addStringOption("-snippet-path", snippetPath.asFile.absolutePath)
     addStringOption("-release", java.toolchain.languageVersion.get().toString())
     links(
       "https://jspecify.dev/docs/api/",
@@ -125,7 +126,15 @@ tasks.withType<Javadoc>().configureEach {
       linksOffline("https://static.javadoc.io/$group/caffeine/$version/",
         relativePath(caffeine.layout.buildDirectory.dir("docs/javadoc")))
       inputs.files(caffeine.tasks.withType<Javadoc>().map { it.outputs.files })
+        .withPathSensitivity(PathSensitivity.NONE)
+        .withPropertyName("caffeineJavadoc")
     }
+  }
+  // -snippet-path requires an absolute path at runtime; add via doFirst so
+  // the absolute path does not become part of the task's cache key.
+  doFirst {
+    (options as StandardJavadocDocletOptions)
+      .addStringOption("-snippet-path", snippetPath.asFile.absolutePath)
   }
   javadocTool = javaToolchains.javadocToolFor {
     vendor = java.toolchain.vendor
