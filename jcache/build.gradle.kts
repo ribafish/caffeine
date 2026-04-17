@@ -190,6 +190,8 @@ tasks.named<Jar>("jar").configure {
 
 tasks.named<Javadoc>("javadoc").configure {
   inputs.files(unzipJCacheJavaDoc.map { it.outputs.files })
+    .withPathSensitivity(PathSensitivity.NONE)
+    .withPropertyName("jcacheJavadocDocs")
   javadocOptions {
     addBooleanOption("Xdoclint:all,-missing", true)
     linksOffline("https://static.javadoc.io/javax.cache/cache-api/${libs.versions.jcache.get()}/",
